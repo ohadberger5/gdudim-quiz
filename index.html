@@ -138,7 +138,7 @@ const {TOPICS,RAW,KEPT_V1,MAP}=D;const NEW=new Set(D.NEW||[]);
 document.getElementById('gate').hidden=true;document.getElementById('nav').hidden=false;document.getElementById('app').hidden=false;
 const MODE=/*MODE*/'C';
 const PH={unt:['img/p2.jpg','img/p4.jpg','img/p3.jpg','img/p11.jpg','img/p7.jpg','img/p12.jpg'],bde:['img/p2.jpg','img/p4.jpg','img/p10.jpg','img/p1.jpg','img/p5.jpg','img/p14.jpg'],bdc:['img/p4.jpg','img/p10.jpg','img/p2.jpg','img/p1.jpg'],omap:['img/p2.jpg','img/p7.jpg','img/p4.jpg','img/p10.jpg'],ogd:['img/p2.jpg','img/p4.jpg','img/p7.jpg','img/p1.jpg','img/p8.jpg','img/p10.jpg','img/p14.jpg','img/p15.jpg'],tna:['img/p1.jpg','img/p5.jpg','img/p10.jpg'],htp:['img/p5.jpg','img/p1.jpg'],arm:['img/p2.jpg','img/p4.jpg'],pht:['img/p4.jpg','img/p9.jpg','img/p12.jpg'],inf:['img/p3.jpg','img/p6.jpg','img/p9.jpg','img/p11.jpg','img/p13.jpg','img/p15.jpg'],zkg:['img/p7.jpg','img/p8.jpg','img/p4.jpg'],art:['img/p9.jpg','img/p2.jpg'],gen:['img/p8.jpg','img/p3.jpg','img/p12.jpg'],pls:['img/p1.jpg','img/p5.jpg','img/p10.jpg','img/p14.jpg'],sym:['img/p6.jpg','img/p4.jpg','img/p11.jpg']};
-const ALLPH=Array.from({length:15},(_,i)=>`img/p${i+1}.jpg`);
+const ALLPH=Array.from({length:19},(_,i)=>`img/p${i+1}.jpg`);
 const pic=t=>{const l=PH[t]||ALLPH;return l[Math.floor(Math.random()*l.length)]};
 let heroI=Math.floor(Math.random()*ALLPH.length);
 setInterval(()=>{if(MODE==='B')return;const b=document.querySelectorAll('.hero .bgp');if(!b.length)return;b[heroI%b.length].classList.remove('on');heroI=(heroI+1)%b.length;b[heroI].classList.add('on')},6000);
