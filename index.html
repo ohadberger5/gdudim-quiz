@@ -8,7 +8,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>זירת גדודים ופלס"ים</title>
+<title>זירת טנ"א</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#6b6b6b,#a3a3a3);--pan:light-dark(#ffffff,#111111);--soft:light-dark(#f3f3f3,#202020);--lin:light-dark(#e6e6e6,#2c2c2c);--ol:var(--ink);--ol2:var(--ink);--acc:light-dark(#e8511a,#ff6a33);--ok:light-dark(#1f7a3f,#5fd38a);--okb:light-dark(#e3f3e8,#173a24);--bad:light-dark(#e8511a,#ff6a33);--badb:light-dark(#fff1eb,#3a1d12);--gold:#e2b33c}
@@ -38,7 +38,7 @@ nav b{font-weight:800;margin-inline-end:auto;white-space:nowrap}
 nav button{padding:6px 12px;border-radius:10px;white-space:nowrap;color:#f4f1e4}
 nav button.on{background:#ffffff26;font-weight:700}
 </style>
-<nav id="nav" hidden><b>זירת גדודים ופלס"ים</b><button data-v="menu" class="on">ראשי</button><button data-v="home">משחק</button><button data-v="board">טבלה</button><button data-v="practice">תרגול</button><button data-v="admin" id="admTab" hidden>ניהול</button><button id="outBtn" title="התנתקות" style="margin-inline-start:auto">יציאה</button></nav>
+<nav id="nav" hidden><b>זירת טנ"א</b><button data-v="menu" class="on">ראשי</button><button data-v="home">משחק</button><button data-v="board">טבלה</button><button data-v="practice">תרגול</button><button data-v="admin" id="admTab" hidden>ניהול</button><button id="outBtn" title="התנתקות" style="margin-inline-start:auto">יציאה</button></nav>
 <style>
 .hero{background:var(--ol);color:#f4f1e4;padding:26px 16px 30px}
 .hero h1{font-size:clamp(32px,7vw,50px);font-weight:800}
@@ -55,7 +55,7 @@ nav button.on{background:#ffffff26;font-weight:700}
 .pod .n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:520px){.rules{grid-template-columns:1fr}}
 </style>
-<div id="gate" class="wrap" style="padding-top:14vh;text-align:center"><div class="logos"><img src="img/logo-tna.png" alt=""><img src="img/logo-owl.png" alt=""></div><h1 style="font-size:28px;margin:0 0 8px">זירת גדודים ופלס"ים</h1><p class="mut" id="gmsg">טוען...</p><button class="big" id="gbtn" hidden style="max-width:320px;margin:16px auto 0">התחברות עם Google</button></div>
+<div id="gate" class="wrap" style="padding-top:14vh;text-align:center"><div class="logos"><img src="img/logo-tna.png" alt=""><img src="img/logo-owl.png" alt=""></div><h1 style="font-size:28px;margin:0 0 8px">זירת טנ"א</h1><p class="mut" id="gmsg">טוען...</p><button class="big" id="gbtn" hidden style="max-width:320px;margin:16px auto 0">התחברות עם Google</button></div>
 <main id="app" hidden><section class="hero"><div class="wrap" style="padding:0"><p>15 שאלות, 20 שניות לכל אחת. תשובה נכונה שווה נקודות, ותשובה מהירה שווה עוד.</p></div></section></main>
 <div class="toast" id="toast"></div>
 <style>
@@ -206,7 +206,7 @@ function menu(){document.body.classList.remove('full');const me=mine();
     ...(owner?[['admin','ניהול','סינון שאלות, משוב וייבוא','']]:[])];
   app.innerHTML=`<section class="hero photo menu">${ALLPH.map((u,i)=>`<div class="bgp ${i===heroI?'on':''}" style="background-image:url('${u}')"></div>`).join('')}<div class="wrap">
   <div class="logos"><img src="img/logo-tna.png" alt="סמל חיל הטכנולוגיה והאחזקה"><img src="img/logo-owl.png" alt="סמל קק&quot;צ טכנולוגיה ואחזקה"></div>
-  <h1 class="mt1">זירת גדודים ופלס"ים</h1>
+  <h1 class="mt1">זירת טנ"א</h1>
   <div class="mgrid">${it.map(([v,h,s,x],i)=>`<button class="mcard${i===0?' main':''}" data-go="${v}"><b>${h}</b><span>${s}</span>${x?`<em>${esc(x)}</em>`:''}<i aria-hidden="true">‹</i></button>`).join('')}</div></div></section>`;
   app.onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)}}
 /* ---------- HOME ---------- */
