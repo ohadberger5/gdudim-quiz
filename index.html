@@ -126,7 +126,7 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .qimg{width:100%;aspect-ratio:16/9;max-height:210px;object-fit:cover;border-radius:14px;display:block;margin:4px 0 12px}
 .hero.menu{min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px);padding-top:40px;align-items:center}
 .hero.menu::after{background:linear-gradient(to top,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35))}
-.mt1{font-size:28px;margin:0 0 4px;text-align:center;color:#fff}.msub{text-align:center;margin:0 0 18px}
+.mt1{font-size:28px;margin:0 0 20px;text-align:center;color:#fff}.msub{text-align:center;margin:0 0 18px}
 .mgrid{display:grid;gap:10px}
 .mcard{position:relative;display:block;width:100%;text-align:start;padding:16px 18px 16px 40px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .mcard b{display:block;font-size:20px}.mcard span{display:block;font-size:14px;color:#ddd;margin-top:2px}.mcard em{display:inline-block;font-style:normal;font-size:13px;margin-top:8px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
@@ -206,7 +206,7 @@ function menu(){document.body.classList.remove('full');const me=mine();
     ...(owner?[['admin','ניהול','סינון שאלות, משוב וייבוא','']]:[])];
   app.innerHTML=`<section class="hero photo menu">${ALLPH.map((u,i)=>`<div class="bgp ${i===heroI?'on':''}" style="background-image:url('${u}')"></div>`).join('')}<div class="wrap">
   <div class="logos"><img src="img/logo-tna.png" alt="סמל חיל הטכנולוגיה והאחזקה"><img src="img/logo-owl.png" alt="סמל קק&quot;צ טכנולוגיה ואחזקה"></div>
-  <h1 class="mt1">זירת גדודים ופלס"ים</h1><p class="msub">מה עושים היום?</p>
+  <h1 class="mt1">זירת גדודים ופלס"ים</h1>
   <div class="mgrid">${it.map(([v,h,s,x],i)=>`<button class="mcard${i===0?' main':''}" data-go="${v}"><b>${h}</b><span>${s}</span>${x?`<em>${esc(x)}</em>`:''}<i aria-hidden="true">‹</i></button>`).join('')}</div></div></section>`;
   app.onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)}}
 /* ---------- HOME ---------- */
