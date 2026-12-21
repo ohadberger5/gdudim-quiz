@@ -133,6 +133,7 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .mcard i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:28px;opacity:.7}
 .mcard.main{background:#fff;color:#111;border-color:#fff}.mcard.main span{color:#555}.mcard.main em{background:var(--soft)}
 .crown{width:1.15em;height:1.15em;vertical-align:-.18em;margin-inline-end:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#e6e6e6)}.grow span{font-size:15px}.grow select{width:auto;min-width:130px;margin:0}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid.two{margin-top:8px}.pgrid.two .pst b{font-size:18px}
 .pst{background:var(--soft);border-radius:12px;padding:12px}.pst b{display:block;font-size:22px;line-height:1.2}.pst span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .tpr{margin:8px 0}.tpl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}.tpb{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.tpb i{display:block;height:100%;background:var(--acc,#ff6a1a);border-radius:99px}
@@ -268,7 +269,32 @@ function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classLi
 
 /* ---------- GAME ---------- */
 let G=null;
-const CAP={unt:2};function pickGame(){const c={},out=[];for(const q of shuffle(live())){const m=CAP[q.t];if(m!=null){if((c[q.t]||0)>=m)continue;c[q.t]=(c[q.t]||0)+1}out.push(q);if(out.length>=GN)break}return out}
+const CAP={unt:2};let GCFG=null,gOpen=false,gDraft=null,gMsg='';
+function pickGame(){const L=shuffle(live()),cfg=GCFG&&GCFG.topics;
+  if(!cfg){const c={},out=[];for(const q of L){const m=CAP[q.t];if(m!=null){if((c[q.t]||0)>=m)continue;c[q.t]=(c[q.t]||0)+1}out.push(q);if(out.length>=GN)break}return out}
+  const on=k=>!cfg[k]||cfg[k].on!==false,fx=k=>cfg[k]&&cfg[k].on!==false&&cfg[k].n>0?cfg[k].n:0,c={},out=[],used=new Set();
+  for(const q of L){const n=fx(q.t);if(n&&(c[q.t]||0)<n){c[q.t]=(c[q.t]||0)+1;out.push(q);used.add(q)}}
+  for(const q of L){if(out.length>=GN)break;if(!used.has(q)&&on(q.t)&&!fx(q.t)){out.push(q);used.add(q)}}
+  for(const q of L){if(out.length>=GN)break;if(!used.has(q)&&on(q.t)){out.push(q);used.add(q)}}
+  return shuffle(out).slice(0,GN)}
+function gInit(){const cfg=GCFG&&GCFG.topics;gDraft={};Object.keys(TOPICS).forEach(k=>{const v=cfg?cfg[k]:null;gDraft[k]=v?{on:v.on!==false,n:v.n||0}:{on:true,n:cfg?0:(CAP[k]||0)}})}
+function gSum(){const cnt={};live().forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);let fixed=0,auto=0,warn=[];
+  Object.entries(gDraft).forEach(([k,v])=>{if(!v.on)return;if(v.n>0){fixed+=v.n;if((cnt[k]||0)<v.n)warn.push(`ב"${TOPICS[k]}" יש רק ${cnt[k]||0} שאלות`)}else auto++});
+  let s=`<b>${fixed}</b> שאלות קבועות מתוך ${GN}`;
+  if(fixed>GN)s+=` · <span style="color:var(--bad)">יותר מ־${GN}. צריך להוריד ${fixed-GN}.</span>`;
+  else if(fixed<GN)s+=auto?` · עוד ${GN-fixed} ייבחרו באקראי מתוך ${auto} נושאים`:` · <span style="color:var(--bad)">אין נושאים באקראי, אז ${GN-fixed} השאלות החסרות יושלמו מהנושאים הקבועים.</span>`;
+  else s+=' · המשחק מלא';
+  if(warn.length)s+=`<br><span style="color:var(--bad)">${esc(warn.join(' · '))}</span>`;return {s,fixed}}
+function gHTML(){if(!gDraft)gInit();const cnt={};live().forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);
+  return `<details class="card" id="gcfg" ${gOpen?'open':''}><summary style="cursor:pointer"><b style="font-size:20px">הגדרות משחק</b> <span class="mut">· אילו נושאים נכנסים ל־${GN} השאלות</span></summary>
+  <p class="mut">לכל נושא בוחרים: <b>לא נכנס</b>, <b>אקראי</b> (משלים את שאר השאלות), או <b>מספר קבוע</b> של שאלות בכל משחק. התרגול לא מושפע.</p>
+  ${Object.entries(TOPICS).map(([k,v])=>{const d=gDraft[k]||{on:true,n:0},val=!d.on?'off':d.n>0?d.n:'auto';return `<div class="grow"><span>${esc(v)} <span class="mut">(${cnt[k]||0})</span></span><select data-gt="${k}"><option value="off" ${val==='off'?'selected':''}>לא נכנס</option><option value="auto" ${val==='auto'?'selected':''}>אקראי</option>${Array.from({length:GN},(_,i)=>`<option value="${i+1}" ${val===i+1?'selected':''}>${i+1} בכל משחק</option>`).join('')}</select></div>`}).join('')}
+  <p id="gsum" style="margin:12px 0 8px">${gSum().s}</p><div class="row"><button class="big" data-a="gsave" style="flex:1">שמור הגדרות</button><button class="sec" data-a="greset">בטל שינויים</button></div><p class="mut" id="gst">${esc(gMsg)}</p></details>`}
+async function gSave(){const {fixed}=gSum();if(fixed>GN){toast(`יש ${fixed} שאלות קבועות – מקסימום ${GN}`);return}
+  if(!Object.values(gDraft).some(v=>v.on)){toast('צריך לפחות נושא אחד');return}
+  gMsg='שומר...';const el=document.getElementById('gst');if(el)el.textContent=gMsg;
+  try{await db.doc('config/game').set({topics:gDraft,at:Date.now()});GCFG={topics:JSON.parse(JSON.stringify(gDraft))};gMsg='ההגדרות נשמרו. מהמשחק הבא הן חלות על כל השחקנים.'}catch(e){gMsg='השמירה נכשלה. נסה שוב.'}
+  const e2=document.getElementById('gst');if(e2)e2.textContent=gMsg;toast(gMsg.startsWith('ההגדרות')?'נשמר':'השמירה נכשלה')}
 function startGame(){const pool=pickGame();if(!pool.length)return toast('אין שאלות פעילות');
   G={list:pool.map(q=>({q,opts:mix(q)})),i:0,score:0,streak:0,maxStreak:0,correct:0,log:[],res:null,raf:0,t0:0};view='game';gq()}
 function stopGame(){if(G)cancelAnimationFrame(G.raf);G=null}
@@ -390,7 +416,7 @@ function exportText(){const k=[],r=[],p=[];BASE.forEach(q=>{const s=st(q.id);(s=
 function admin(){if(!owner){home();return}
   const c={pending:0,keep:0,reject:0};BASE.forEach(q=>c[st(q.id)]++);
   const list=BASE.filter(q=>(fS==='all'||(fS==='new'?NEW.has(q.id):st(q.id)===fS))&&(fT==='all'||q.t===fT));c.new=BASE.filter(q=>NEW.has(q.id)).length;
-  app.innerHTML=`<div class="wrap"><section class="card"><h2 style="font-size:24px">ניהול שאלות</h2><p class="mut">הסימונים שלך נשמרים לכולם: שאלה בריג'קט יוצאת מהמשחק ומהתרגול אצל כל השחקנים. רק אתה רואה את הלשונית הזו.</p><div class="row"><span id="savest" style="color:${saveErr?'var(--bad)':'var(--mut)'};font-size:14px">${esc(saveMsg)}</span><button class="sec" id="retry" data-a="retry" ${saveErr?'':'hidden'}>נסה שוב</button></div>
+  app.innerHTML=`<div class="wrap">${gHTML()}<section class="card"><h2 style="font-size:24px">ניהול שאלות</h2><p class="mut">הסימונים שלך נשמרים לכולם: שאלה בריג'קט יוצאת מהמשחק ומהתרגול אצל כל השחקנים. רק אתה רואה את הלשונית הזו.</p><div class="row"><span id="savest" style="color:${saveErr?'var(--bad)':'var(--mut)'};font-size:14px">${esc(saveMsg)}</span><button class="sec" id="retry" data-a="retry" ${saveErr?'':'hidden'}>נסה שוב</button></div>
   <div class="row">${[['new','חדש'],['pending','ממתין'],['keep','שימור'],['reject',"ריג'קט"],['all','הכל']].map(([k,v])=>`<button class="chip ${fS===k?'on':''}" data-fs="${k}">${v} · ${k==='all'?BASE.length:c[k]}</button>`).join('')}</div>
   <select id="ft" style="margin-top:10px"><option value="all">כל הנושאים</option>${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}" ${fT===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
   <div style="margin-top:12px">${list.map(card).join('')||'<p class="mut">אין שאלות בסינון הזה.</p>'}</div></section>
@@ -402,9 +428,12 @@ function admin(){if(!owner){home();return}
     if(b.dataset.qt){const d=DEC[b.dataset.id];if(d){reason(b.dataset.id,d.r?d.r+'; '+b.dataset.qt:b.dataset.qt);redraw(b.dataset.id)}return}
     if(b.dataset.fs){fS=b.dataset.fs;admin();return}
     if(b.dataset.a==='retry'){saveDec();return}
+    if(b.dataset.a==='gsave'){gSave();return}
+    if(b.dataset.a==='greset'){gInit();gMsg='';gOpen=true;admin();return}
     if(b.dataset.a==='copy'){const t=exportText(),o=document.getElementById('out');o.style.display='block';o.value=t;o.select();
       try{navigator.clipboard.writeText(t).then(()=>toast('המשוב הועתק'),()=>toast('סמן את הטקסט והעתק'))}catch(err){toast('סמן את הטקסט והעתק')}}};
-  app.onchange=e=>{if(e.target.id==='qfile'){const f=e.target.files[0];if(f)FB.importFile(f,m=>{const el=document.getElementById('impst');if(el)el.textContent=m});return}if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value);if(e.target.id==='ft'){fT=e.target.value;admin()}}}
+  app.onchange=e=>{if(e.target.dataset.gt){const v=e.target.value;gDraft[e.target.dataset.gt]=v==='off'?{on:false,n:0}:v==='auto'?{on:true,n:0}:{on:true,n:+v};gMsg='יש שינויים שלא נשמרו';const s=document.getElementById('gsum');if(s)s.innerHTML=gSum().s;const g=document.getElementById('gst');if(g)g.textContent=gMsg;return}if(e.target.id==='qfile'){const f=e.target.files[0];if(f)FB.importFile(f,m=>{const el=document.getElementById('impst');if(el)el.textContent=m});return}if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value);if(e.target.id==='ft'){fT=e.target.value;admin()}}
+  const gd=document.getElementById('gcfg');if(gd)gd.ontoggle=()=>{gOpen=gd.open}}
 function redraw(id){const el=document.getElementById('c-'+id),q=BASE.find(x=>x.id===id);if(el&&q)el.outerHTML=card(q)}
 
 /* ---------- connect ---------- */
@@ -415,6 +444,7 @@ go('menu');
   const tm=setTimeout(()=>{if(BOARD===null){boardErr='הטבלה לא נטענת כרגע. אפשר לשחק, ונסה לרענן בעוד רגע.';if(view==='home'||view==='board'||view==='menu'||view==='profile')go(view)}},10000);
   db.doc('config/decisions').onSnapshot(s=>{if(s.exists&&!dirty&&!saving){const d=s.data().dec||{};DEC={};Object.keys(d).forEach(k=>DEC[k]=Object.assign({},d[k]))}
     if(view==='home'||view==='board'||view==='menu'||view==='profile'||view==='admin')go(view)},()=>{});
+  db.doc('config/game').onSnapshot(s=>{GCFG=s.exists?s.data():null;if(gMsg!=='יש שינויים שלא נשמרו')gDraft=null;if(view==='admin'&&gMsg!=='יש שינויים שלא נשמרו')go('admin')},()=>{});
   db.collection('scores').orderBy('best','desc').limit(300).onSnapshot(s=>{clearTimeout(tm);
     BOARD=s.docs.map(d=>Object.assign({uid:d.id},d.data()));boardErr='';names();if(view==='home'||view==='board'||view==='menu'||view==='profile')go(view)},
     e=>{clearTimeout(tm);boardErr='הטבלה לא זמינה כרגע.';if(BOARD===null)BOARD=[];if(view==='home'||view==='board'||view==='menu'||view==='profile')go(view)});
