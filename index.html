@@ -247,6 +247,7 @@ function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classLi
   if(!x){app.innerHTML=`<div class="wrap"><section class="card"><p class="mut">${BOARD===null?'טוען...':'השחקן לא נמצא.'}</p><button class="big" data-a="board">לטבלה</button></section></div>`;app.onclick=e=>{if(e.target.closest('[data-a=board]'))go('board')};return}
   const i=ranked().findIndex(r=>r.uid===x.uid),b=x.bb,sec=v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('he-IL')+' שנ\'';
   const card=(v,l)=>`<div class="pst"><b>${v}</b><span>${l}</span></div>`;
+  const gt=Object.entries(x.tp||{}).filter(([k])=>TOPICS[k]).map(([k,[c,a]])=>({k,c,a,p:a?c/a:0})).sort((p,q)=>q.p-p.p||q.a-p.a),ge=gt.filter(z=>z.a>=3),gs=ge[0],gw=ge.length>1?ge[ge.length-1]:null;
   const tps=b?Object.entries(b.tp||{}).filter(([k])=>TOPICS[k]).map(([k,[c,a]])=>({k,c,a,p:a?c/a:0})).sort((p,q)=>q.p-p.p||q.a-p.a):[];
   app.innerHTML=`<div class="wrap"><section class="card"><button class="sec" data-a="board" style="margin-bottom:12px">‹ לטבלה</button>
   <h2 style="font-size:26px;margin:0">${esc(x.uid===myId?(x.name||'אתה')+' (אתה)':(x.name||nm(x.uid)))}</h2><p class="mut" style="margin:4px 0 14px">${i>=0?`מקום ${i+1} בטבלה · `:''}${fmt(x.games||0)} משחקים</p>
@@ -254,6 +255,12 @@ function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classLi
   ${b?`<div class="pgrid">${card(fmt(x.best),'ניקוד')}${card(`${b.c}/${b.n}`,'תשובות נכונות')}${card(sec(b.ac),'זמן ממוצע לתשובה נכונה')}${card(sec(b.fast),'תשובה נכונה הכי מהירה')}${card(sec(b.aa),'זמן ממוצע לשאלה')}${card(fmt(b.st),'רצף שיא במשחק')}${card(b.n?Math.round(b.c/b.n*100)+'%':'—','דיוק במשחק')}${card(sec(b.tt),'זמן כולל לכל השאלות')}</div>
   ${tps.length?`<h3 style="margin:18px 0 8px">תשובות לפי נושא במשחק השיא</h3>${tps.map(z=>`<div class="tpr"><div class="tpl"><span>${esc(TOPICS[z.k])}</span><span class="mut">${z.c}/${z.a}</span></div><div class="tpb"><i style="width:${Math.round(z.p*100)}%"></i></div></div>`).join('')}`:''}`
   :`<div class="pgrid">${card(fmt(x.best||0),'ניקוד')}</div><p class="mut" style="margin-top:12px">הנתונים המפורטים של משחק השיא נשמרים מעכשיו. אצל שחקן ששיחק לפני העדכון, הם יופיעו כשהוא ישבור את השיא שלו.</p>`}
+  <h3 style="margin:22px 0 8px">כל המשחקים</h3>
+  <div class="pgrid">${card(fmt(x.games||0),'משחקים')}${card(x.answered?Math.round(x.correct/x.answered*100)+'%':'—','דיוק כללי')}${card(x.pts&&x.games?fmt(Math.round(x.pts/x.games)):'—','ממוצע נקודות למשחק')}${card(x.tcn?sec(x.tcs/x.tcn):'—','זמן ממוצע לתשובה נכונה')}${card(sec(x.fast),'תשובה נכונה הכי מהירה')}${card(x.streak!=null?fmt(x.streak):'—','רצף שיא')}${card(fmt(x.perfect||0),'משחקים מושלמים (15/15)')}${card(fmt(x.correct||0),'תשובות נכונות בסך הכל')}</div>
+  ${gs||gw?`<div class="pgrid two">${gs?card(esc(TOPICS[gs.k]),`הנושא החזק · ${Math.round(gs.p*100)}%`):''}${gw?card(esc(TOPICS[gw.k]),`נושא לחיזוק · ${Math.round(gw.p*100)}%`):''}</div>`:''}
+  ${gt.length?`<h3 style="margin:18px 0 8px">דיוק לפי נושא בכל המשחקים</h3>${gt.map(z=>`<div class="tpr"><div class="tpl"><span>${esc(TOPICS[z.k])}</span><span class="mut">${z.c}/${z.a}</span></div><div class="tpb"><i style="width:${Math.round(z.p*100)}%"></i></div></div>`).join('')}`:''}
+  ${x.tcn==null?'<p class="mut" style="margin-top:12px">חלק מהנתונים הכלליים יופיעו אחרי המשחק הבא של השחקן.</p>':''}
+  <p class="mut" style="margin-top:14px;font-size:13px">הנתונים נאספים ממצב משחק בלבד, לא מתרגול.</p>
   </section></div>`;
   app.onclick=e=>{if(e.target.closest('[data-a=board]'))go('board')}}
 
@@ -309,7 +316,8 @@ async function over(){const g=G;G=null;view='over';
     o.firstAt=o.firstAt||Date.now();
     if(g.score>prev){const r1=v=>Math.round(v*10)/10,okl=g.log.filter(x=>x.ok),tp={};g.log.forEach(x=>{const a=tp[x.t]||[0,0];a[1]++;if(x.ok)a[0]++;tp[x.t]=a});
       o.bb={c:g.correct,n:g.list.length,st:g.maxStreak,ac:okl.length?r1(okl.reduce((s,x)=>s+x.s,0)/okl.length):null,fast:okl.length?r1(Math.min(...okl.map(x=>x.s))):null,aa:g.log.length?r1(g.log.reduce((s,x)=>s+x.s,0)/g.log.length):null,tt:r1(g.log.reduce((s,x)=>s+x.s,0)),tp,at:Date.now()}}
-    ['pts','streak','perfect','tcs','tcn','fast','tp'].forEach(k=>delete o[k]);
+    o.pts=(o.pts||0)+g.score;o.streak=Math.max(o.streak||0,g.maxStreak);if(g.correct===g.list.length)o.perfect=(o.perfect||0)+1;
+    {const tp=Object.assign({},o.tp||{});let f=o.fast==null?99:o.fast;g.log.forEach(x=>{const a=(tp[x.t]||[0,0]).slice();a[1]++;if(x.ok){a[0]++;o.tcs=Math.round(((o.tcs||0)+x.s)*10)/10;o.tcn=(o.tcn||0)+1;f=Math.min(f,x.s)}tp[x.t]=a});o.tp=tp;o.fast=f===99?null:Math.round(f*10)/10}
     await ref.set(o);const el=document.getElementById('saved');if(el)el.textContent=g.score>prev?(prev?`שיא אישי חדש! המקום שלך: ${myRank()}`:`נכנסת לטבלה! המקום שלך: ${myRank()}`):`נשמר. השיא שלך ${fmt(o.best)}, המקום שלך: ${myRank()}`}
   catch(e){const el=document.getElementById('saved');if(el)el.textContent='השמירה נכשלה. בדוק חיבור לאינטרנט ונסה שוב.'}
 }
