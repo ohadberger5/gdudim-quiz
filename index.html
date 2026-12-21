@@ -132,6 +132,7 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .mcard b{display:block;font-size:20px}.mcard span{display:block;font-size:14px;color:#ddd;margin-top:2px}.mcard em{display:inline-block;font-style:normal;font-size:13px;margin-top:8px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
 .mcard i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:28px;opacity:.7}
 .mcard.main{background:#fff;color:#111;border-color:#fff}.mcard.main span{color:#555}.mcard.main em{background:var(--soft)}
+.crown{width:1.15em;height:1.15em;vertical-align:-.18em;margin-inline-end:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid.two{margin-top:8px}.pgrid.two .pst b{font-size:18px}
 .pst{background:var(--soft);border-radius:12px;padding:12px}.pst b{display:block;font-size:22px;line-height:1.2}.pst span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .tpr{margin:8px 0}.tpl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}.tpb{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.tpb i{display:block;height:100%;background:var(--acc,#ff6a1a);border-radius:99px}
@@ -195,6 +196,7 @@ function go(v){view=v;document.body.classList.remove('full');document.querySelec
 document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='outBtn'){if(confirm('להתנתק?'))FB.signOut();return}if(b){if(G)stopGame();go(b.dataset.v)}};
 
 /* ---------- leaderboard helpers ---------- */
+const CROWN=`<svg class="crown" viewBox="0 0 24 24" aria-label="מקום ראשון"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#f5c542" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.6" fill="#f5c542"/><circle cx="12" cy="5" r="1.6" fill="#f5c542"/><circle cx="21" cy="8" r="1.6" fill="#f5c542"/></svg>`;
 function ranked(){return (BOARD||[]).filter(r=>r.best>0).sort((a,b)=>b.best-a.best||(a.bestAt||0)-(b.bestAt||0))}
 const nm=id=>id===myId?'אתה':(NAMES[id]||'שחקן');
 const mine=()=>(BOARD||[]).find(r=>r.uid===myId);
@@ -237,7 +239,7 @@ function home(){
 function board(){
   const r=ranked();
   app.innerHTML=`<div class="wrap"><section class="card"><h2 style="font-size:26px;margin-bottom:4px">טבלת המובילים</h2><p class="mut" style="margin-top:0">לפי השיא של כל שחקן במשחק אחד. הדיוק הוא במשחק השיא. לוחצים על שחקן כדי לראות את הנתונים שלו.</p>
-  ${BOARD===null?`<p class="mut">${boardErr||'טוען...'}</p>`:r.length?`<table class="lb"><thead><tr><th>#</th><th>שחקן</th><th>שיא</th><th>משחקים</th><th>דיוק</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.uid===myId?'me':''}" data-u="${esc(x.uid)}" style="cursor:pointer"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${esc(nm(x.uid))}</td><td><b>${fmt(x.best)}</b></td><td>${fmt(x.games)}</td><td>${x.bb&&x.bb.n?Math.round(x.bb.c/x.bb.n*100):x.answered?Math.round(x.correct/x.answered*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">עוד אין תוצאות.</p>'}
+  ${BOARD===null?`<p class="mut">${boardErr||'טוען...'}</p>`:r.length?`<table class="lb"><thead><tr><th>#</th><th>שחקן</th><th>שיא</th><th>משחקים</th><th>דיוק</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.uid===myId?'me':''}" data-u="${esc(x.uid)}" style="cursor:pointer"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${i===0?CROWN:''}${esc(nm(x.uid))}</td><td><b>${fmt(x.best)}</b></td><td>${fmt(x.games)}</td><td>${x.bb&&x.bb.n?Math.round(x.bb.c/x.bb.n*100):x.answered?Math.round(x.correct/x.answered*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">עוד אין תוצאות.</p>'}
   <button class="big" style="margin-top:16px" data-a="play">שחק עכשיו</button></section></div>`;
   app.onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr){PU=tr.dataset.u;go('profile');return}const b=e.target.closest('button');if(b&&b.dataset.a==='play')startGame()};
 }
@@ -250,7 +252,7 @@ function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classLi
   const gt=Object.entries(x.tp||{}).filter(([k])=>TOPICS[k]).map(([k,[c,a]])=>({k,c,a,p:a?c/a:0})).sort((p,q)=>q.p-p.p||q.a-p.a),ge=gt.filter(z=>z.a>=3),gs=ge[0],gw=ge.length>1?ge[ge.length-1]:null;
   const tps=b?Object.entries(b.tp||{}).filter(([k])=>TOPICS[k]).map(([k,[c,a]])=>({k,c,a,p:a?c/a:0})).sort((p,q)=>q.p-p.p||q.a-p.a):[];
   app.innerHTML=`<div class="wrap"><section class="card"><button class="sec" data-a="board" style="margin-bottom:12px">‹ לטבלה</button>
-  <h2 style="font-size:26px;margin:0">${esc(x.uid===myId?(x.name||'אתה')+' (אתה)':(x.name||nm(x.uid)))}</h2><p class="mut" style="margin:4px 0 14px">${i>=0?`מקום ${i+1} בטבלה · `:''}${fmt(x.games||0)} משחקים</p>
+  <h2 style="font-size:26px;margin:0">${i===0?CROWN:''}${esc(x.uid===myId?(x.name||'אתה')+' (אתה)':(x.name||nm(x.uid)))}</h2><p class="mut" style="margin:4px 0 14px">${i>=0?`מקום ${i+1} בטבלה · `:''}${fmt(x.games||0)} משחקים</p>
   <h3 style="margin:0 0 8px">משחק השיא${b&&b.at?` <span class="mut" style="font-weight:400;font-size:14px">· ${new Date(b.at).toLocaleDateString('he-IL')}</span>`:''}</h3>
   ${b?`<div class="pgrid">${card(fmt(x.best),'ניקוד')}${card(`${b.c}/${b.n}`,'תשובות נכונות')}${card(sec(b.ac),'זמן ממוצע לתשובה נכונה')}${card(sec(b.fast),'תשובה נכונה הכי מהירה')}${card(sec(b.aa),'זמן ממוצע לשאלה')}${card(fmt(b.st),'רצף שיא במשחק')}${card(b.n?Math.round(b.c/b.n*100)+'%':'—','דיוק במשחק')}${card(sec(b.tt),'זמן כולל לכל השאלות')}</div>
   ${tps.length?`<h3 style="margin:18px 0 8px">תשובות לפי נושא במשחק השיא</h3>${tps.map(z=>`<div class="tpr"><div class="tpl"><span>${esc(TOPICS[z.k])}</span><span class="mut">${z.c}/${z.a}</span></div><div class="tpb"><i style="width:${Math.round(z.p*100)}%"></i></div></div>`).join('')}`:''}`
