@@ -154,6 +154,7 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .rbox{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--soft);border-inline-start:5px solid #bbb}.rbox.rk-b{border-color:#c98a3a}.rbox.rk-c{border-color:#3a6fc9}.rbox.rk-d{border-color:#d9a400}
 .rtop{display:flex;justify-content:space-between;align-items:baseline}.rname{font-size:22px;font-weight:800}
 .rup{margin-top:6px;font-size:18px;color:var(--acc,#ff6a1a)}
+.rkth,.rktd{width:64px;text-align:center;padding-inline:4px}.rkbx{display:inline-flex;align-items:center;justify-content:center;width:56px;height:26px;vertical-align:middle}.rkbx img{max-width:56px;max-height:24px;width:auto;height:auto;object-fit:contain;display:block}
 .rkimg{display:inline-block;vertical-align:middle;width:auto;border-radius:3px}
 td .rkimg{margin-inline-start:6px}.mcard em .rkimg{vertical-align:-3px;margin-inline-end:4px}.rname .rkimg{vertical-align:-6px;margin-inline-end:6px}.rup .rkimg{vertical-align:-6px;margin-inline-end:6px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid.two{margin-top:8px}.pgrid.two .pst b{font-size:18px}
@@ -225,7 +226,8 @@ const xpOf=r=>r?(r.correct||0)*10+Math.max(0,(r.answered||0)-(r.correct||0))*2+(
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][1])i++;return i}
 const rTier=i=>i<3?'a':i<6?'b':i<9?'c':'d';
 function rankSVG(i,px){return `<img class="rkimg" src="img/ranks/r${i}.png" style="height:${Math.round(px*.8)}px" alt="${RANKS[i][0]}" title="${RANKS[i][0]}">`}
-function rankChip(r,px){const i=rankOf(xpOf(r));return rankSVG(i,px||30)}
+function rankBadge(i){return `<span class="rkbx"><img src="img/ranks/r${i}.png" alt="${RANKS[i][0]}" title="${RANKS[i][0]}"></span>`}
+function rankChip(r,px){const i=rankOf(xpOf(r));return px?rankSVG(i,px):rankBadge(i)}
 function ranked(){return (BOARD||[]).filter(r=>r.best>0).sort((a,b)=>b.best-a.best||(a.bestAt||0)-(b.bestAt||0))}
 const nm=id=>id===myId?'אתה':(NAMES[id]||'שחקן');
 const mine=()=>(BOARD||[]).find(r=>r.uid===myId);
@@ -268,7 +270,7 @@ function home(){
 function board(){
   const r=ranked();
   app.innerHTML=`<div class="wrap"><section class="card"><h2 style="font-size:26px;margin-bottom:4px">טבלת המובילים</h2><p class="mut" style="margin-top:0">לפי השיא של כל שחקן במשחק אחד. הדיוק הוא במשחק השיא. לוחצים על שחקן כדי לראות את הנתונים שלו.<br>הדרגה עולה עם נקודות ניסיון, מרב"ט ועד רא"ל. במשחק: 10 לכל תשובה נכונה, 2 לכל שגויה ו־30 לכל משחק שהושלם. בתרגול: 5 לכל נכונה ו־1 לכל שגויה.</p>
-  ${BOARD===null?`<p class="mut">${boardErr||'טוען...'}</p>`:r.length?`<table class="lb"><thead><tr><th>#</th><th>שחקן</th><th>שיא</th><th>משחקים</th><th>דיוק</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.uid===myId?'me':''}" data-u="${esc(x.uid)}" style="cursor:pointer"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${i===0?CROWN:''}${esc(nm(x.uid))} ${rankChip(x)}</td><td><b>${fmt(x.best)}</b></td><td>${fmt(x.games)}</td><td>${x.bb&&x.bb.n?Math.round(x.bb.c/x.bb.n*100):x.answered?Math.round(x.correct/x.answered*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">עוד אין תוצאות.</p>'}
+  ${BOARD===null?`<p class="mut">${boardErr||'טוען...'}</p>`:r.length?`<table class="lb"><thead><tr><th>#</th><th class="rkth">דרגה</th><th>שחקן</th><th>שיא</th><th>משחקים</th><th>דיוק</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.uid===myId?'me':''}" data-u="${esc(x.uid)}" style="cursor:pointer"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td class="rktd">${rankChip(x)}</td><td>${i===0?CROWN:''}${esc(nm(x.uid))}</td><td><b>${fmt(x.best)}</b></td><td>${fmt(x.games)}</td><td>${x.bb&&x.bb.n?Math.round(x.bb.c/x.bb.n*100):x.answered?Math.round(x.correct/x.answered*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">עוד אין תוצאות.</p>'}
   <button class="big" style="margin-top:16px" data-a="play">שחק עכשיו</button></section></div>`;
   app.onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr){PU=tr.dataset.u;go('profile');return}const b=e.target.closest('button');if(b&&b.dataset.a==='play')startGame()};
 }
