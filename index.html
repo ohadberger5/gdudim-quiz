@@ -235,14 +235,14 @@ function names(){(BOARD||[]).forEach(r=>{NAMES[r.uid]=r.name||'שחקן'})}
 
 /* ---------- MENU (landing) ---------- */
 function menu(){document.body.classList.remove('full');const me=mine();
-  const it=[['home','משחק','15 שאלות, 20 שניות לכל אחת, ניקוד וטבלה',me?`${rankChip(me,18)}${me.best?` השיא שלך: ${fmt(me.best)}`:''}`:''],
+  const it=[['home','משחק','15 שאלות, 20 שניות לכל אחת, ניקוד וטבלה',me?`${rankChip(me,28)}${me.best?` השיא שלך: ${fmt(me.best)}`:''}`:''],
     ['practice','תרגול','בלי שעון. בוחרים נושאים ומקבלים הסבר אחרי כל שאלה',''],
     ['board','טבלת המובילים','מי מוביל עכשיו',me&&me.best?`המקום שלך: ${myRank()}`:''],
     ...(owner?[['admin','ניהול','סינון שאלות, משוב וייבוא','']]:[])];
   app.innerHTML=`<section class="hero photo menu">${ALLPH.map((u,i)=>`<div class="bgp ${i===heroI?'on':''}" style="background-image:url('${u}')"></div>`).join('')}<div class="wrap">
   <div class="logos"><img src="img/logo-tna.png" alt="סמל חיל הטכנולוגיה והאחזקה"><img src="img/logo-owl.png" alt="סמל קק&quot;צ טכנולוגיה ואחזקה"></div>
   <h1 class="mt1">זירת טנ"א</h1>${ONLINE?`<div class="onl"><i></i>${ONLINE.length===1?'מחובר אחד עכשיו':`${ONLINE.length} מחוברים עכשיו`}<span>${esc(ONLINE.slice(0,6).join(', '))}${ONLINE.length>6?` ועוד ${ONLINE.length-6}`:''}</span></div>`:''}
-  <div class="mgrid">${it.map(([v,h,s,x],i)=>`<button class="mcard${i===0?' main':''}" data-go="${v}"><b>${h}</b><span>${s}</span>${x?`<em>${esc(x)}</em>`:''}<i aria-hidden="true">‹</i></button>`).join('')}</div></div></section>`;
+  <div class="mgrid">${it.map(([v,h,s,x],i)=>`<button class="mcard${i===0?' main':''}" data-go="${v}"><b>${h}</b><span>${s}</span>${x?`<em>${x}</em>`:''}<i aria-hidden="true">‹</i></button>`).join('')}</div></div></section>`;
   app.onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)}}
 /* ---------- HOME ---------- */
 function home(){
