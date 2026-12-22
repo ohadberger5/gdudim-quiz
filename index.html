@@ -216,12 +216,12 @@ const isTF=q=>q.o.length===2&&q.o.includes('נכון')&&q.o.includes('לא נכ�
 const mix=q=>{const o=q.o.map((text,i)=>({text,c:i===0}));return isTF(q)?o.sort(a=>a.text==='נכון'?-1:1):shuffle(o)};
 function go(v){view=v;document.body.classList.remove('full');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));app.onclick=null;app.onchange=null;
   ({menu,home,board,practice,admin,profile}[v]||menu)();window.scrollTo(0,0)}
-document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='outBtn'){if(confirm('להתנתק?'))FB.signOut();return}if(b){if(G)stopGame();go(b.dataset.v)}};
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='outBtn'){if(confirm('להתנתק?'))FB.signOut();return}if(b){if(G)stopGame();pFlush();go(b.dataset.v)}};
 
 /* ---------- leaderboard helpers ---------- */
 const CROWN=`<svg class="crown" viewBox="0 0 24 24" aria-label="מקום ראשון"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#f5c542" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.6" fill="#f5c542"/><circle cx="12" cy="5" r="1.6" fill="#f5c542"/><circle cx="21" cy="8" r="1.6" fill="#f5c542"/></svg>`;
 const RANKS=[['רב"ט',0],['סמל',1000],['סמ"ר',2600],['סג"ם',5000],['סגן',8400],['סרן',13000],['רס"ן',19000],['סא"ל',27000],['אל"מ',37000],['תא"ל',50000],['אלוף',66000],['רא"ל',86000]];
-const xpOf=r=>r?(r.correct||0)*10+Math.max(0,(r.answered||0)-(r.correct||0))*2+(r.games||0)*30:0;
+const xpOf=r=>r?(r.correct||0)*10+Math.max(0,(r.answered||0)-(r.correct||0))*2+(r.games||0)*30+(r.pc||0)*5+Math.max(0,(r.pa||0)-(r.pc||0)):0;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][1])i++;return i}
 const rTier=i=>i<3?'a':i<6?'b':i<9?'c':'d';
 function rankSVG(i,px){return `<img class="rkimg" src="img/ranks/r${i}.png" style="height:${Math.round(px*.8)}px" alt="${RANKS[i][0]}" title="${RANKS[i][0]}">`}
@@ -267,7 +267,7 @@ function home(){
 /* ---------- BOARD ---------- */
 function board(){
   const r=ranked();
-  app.innerHTML=`<div class="wrap"><section class="card"><h2 style="font-size:26px;margin-bottom:4px">טבלת המובילים</h2><p class="mut" style="margin-top:0">לפי השיא של כל שחקן במשחק אחד. הדיוק הוא במשחק השיא. לוחצים על שחקן כדי לראות את הנתונים שלו.<br>הדרגה עולה עם נקודות ניסיון, מרב"ט ועד רא"ל: 10 לכל תשובה נכונה, 2 לכל תשובה שגויה ו־30 לכל משחק שהושלם.</p>
+  app.innerHTML=`<div class="wrap"><section class="card"><h2 style="font-size:26px;margin-bottom:4px">טבלת המובילים</h2><p class="mut" style="margin-top:0">לפי השיא של כל שחקן במשחק אחד. הדיוק הוא במשחק השיא. לוחצים על שחקן כדי לראות את הנתונים שלו.<br>הדרגה עולה עם נקודות ניסיון, מרב"ט ועד רא"ל. במשחק: 10 לכל תשובה נכונה, 2 לכל שגויה ו־30 לכל משחק שהושלם. בתרגול: 5 לכל נכונה ו־1 לכל שגויה.</p>
   ${BOARD===null?`<p class="mut">${boardErr||'טוען...'}</p>`:r.length?`<table class="lb"><thead><tr><th>#</th><th>שחקן</th><th>שיא</th><th>משחקים</th><th>דיוק</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.uid===myId?'me':''}" data-u="${esc(x.uid)}" style="cursor:pointer"><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td>${i===0?CROWN:''}${esc(nm(x.uid))} ${rankChip(x)}</td><td><b>${fmt(x.best)}</b></td><td>${fmt(x.games)}</td><td>${x.bb&&x.bb.n?Math.round(x.bb.c/x.bb.n*100):x.answered?Math.round(x.correct/x.answered*100):0}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">עוד אין תוצאות.</p>'}
   <button class="big" style="margin-top:16px" data-a="play">שחק עכשיו</button></section></div>`;
   app.onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr){PU=tr.dataset.u;go('profile');return}const b=e.target.closest('button');if(b&&b.dataset.a==='play')startGame()};
@@ -291,7 +291,7 @@ function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classLi
   ${tps.length?`<h3 style="margin:18px 0 8px">תשובות לפי נושא במשחק השיא</h3>${tps.map(z=>`<div class="tpr"><div class="tpl"><span>${esc(TOPICS[z.k])}</span><span class="mut">${z.c}/${z.a}</span></div><div class="tpb"><i style="width:${Math.round(z.p*100)}%"></i></div></div>`).join('')}`:''}`
   :`<div class="pgrid">${card(fmt(x.best||0),'ניקוד')}</div><p class="mut" style="margin-top:12px">הנתונים המפורטים של משחק השיא נשמרים מעכשיו. אצל שחקן ששיחק לפני העדכון, הם יופיעו כשהוא ישבור את השיא שלו.</p>`}
   <h3 style="margin:22px 0 8px">כל המשחקים</h3>
-  <div class="pgrid">${card(fmt(x.games||0),'משחקים')}${card(x.answered?Math.round(x.correct/x.answered*100)+'%':'—','דיוק כללי')}${card(x.pts&&x.games?fmt(Math.round(x.pts/x.games)):'—','ממוצע נקודות למשחק')}${card(x.tcn?sec(x.tcs/x.tcn):'—','זמן ממוצע לתשובה נכונה')}${card(sec(x.fast),'תשובה נכונה הכי מהירה')}${card(x.streak!=null?fmt(x.streak):'—','רצף שיא')}${card(fmt(x.perfect||0),'משחקים מושלמים (15/15)')}${card(fmt(x.correct||0),'תשובות נכונות בסך הכל')}</div>
+  <div class="pgrid">${card(fmt(x.games||0),'משחקים')}${card(x.answered?Math.round(x.correct/x.answered*100)+'%':'—','דיוק כללי')}${card(x.pts&&x.games?fmt(Math.round(x.pts/x.games)):'—','ממוצע נקודות למשחק')}${card(x.tcn?sec(x.tcs/x.tcn):'—','זמן ממוצע לתשובה נכונה')}${card(sec(x.fast),'תשובה נכונה הכי מהירה')}${card(x.streak!=null?fmt(x.streak):'—','רצף שיא')}${card(fmt(x.perfect||0),'משחקים מושלמים (15/15)')}${card(fmt(x.correct||0),'תשובות נכונות במשחק')}${card(fmt(x.pc||0),'תשובות נכונות בתרגול')}</div>
   ${gs||gw?`<div class="pgrid two">${gs?card(esc(TOPICS[gs.k]),`הנושא החזק · ${Math.round(gs.p*100)}%`):''}${gw?card(esc(TOPICS[gw.k]),`נושא לחיזוק · ${Math.round(gw.p*100)}%`):''}</div>`:''}
   ${gt.length?`<h3 style="margin:18px 0 8px">דיוק לפי נושא בכל המשחקים</h3>${gt.map(z=>`<div class="tpr"><div class="tpl"><span>${esc(TOPICS[z.k])}</span><span class="mut">${z.c}/${z.a}</span></div><div class="tpb"><i style="width:${Math.round(z.p*100)}%"></i></div></div>`).join('')}`:''}
   ${x.tcn==null?'<p class="mut" style="margin-top:12px">חלק מהנתונים הכלליים יופיעו אחרי המשחק הבא של השחקן.</p>':''}
@@ -335,6 +335,12 @@ function mergeLog(o,log){const tp=Object.assign({},o.tp||{});let f=o.fast==null?
 async function savePartial(g){if(!g||!db||!myId||canW===false)return;const rest=g.log.slice(g.saved||0);if(!rest.length)return;g.saved=g.log.length;
   try{const ref=db.doc('scores/'+myId),s=await ref.get(),o=Object.assign({uid:myId,best:0,games:0,correct:0,answered:0},s.exists?s.data():{});
     o.uid=myId;if(window.FB&&FB.name)o.name=FB.name;o.firstAt=o.firstAt||Date.now();mergeLog(o,rest);o.streak=Math.max(o.streak||0,g.maxStreak);await ref.set(o)}catch(e){g.saved-=rest.length}}
+let PX={c:0,a:0},pxT=null;
+function pXP(ok){PX.a++;if(ok)PX.c++;clearTimeout(pxT);if(PX.a>=5)pFlush();else pxT=setTimeout(pFlush,8000)}
+async function pFlush(){clearTimeout(pxT);if(!PX.a||!db||!myId||canW===false)return;const d={c:PX.c,a:PX.a};PX={c:0,a:0};
+  try{const ref=db.doc('scores/'+myId),s=await ref.get(),o=Object.assign({uid:myId,best:0,games:0,correct:0,answered:0},s.exists?s.data():{});
+    o.uid=myId;if(window.FB&&FB.name)o.name=FB.name;o.pc=(o.pc||0)+d.c;o.pa=(o.pa||0)+d.a;await ref.set(o)}catch(e){PX.c+=d.c;PX.a+=d.a}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pFlush()});
 function stopGame(){if(G){cancelAnimationFrame(G.raf);savePartial(G)}G=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G)savePartial(G)});
 function restart(b){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='בטוח? לחץ שוב';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='התחל מחדש';b.classList.remove('arm')}},3000);return}stopGame();startGame()}
@@ -417,7 +423,7 @@ function pq(){const it=P.list[P.i],d=it.pick!==null,n=P.list.length;it.img=it.im
   ${d?`<div class="fb ${it.opts[it.pick].c?'ok':'bad'}"><b>${it.opts[it.pick].c?'נכון!':'לא נכון'}</b><div>${esc(it.q.e)}</div></div>
   ${owner?decBar(it.q.id):''}<button class="big" style="margin-top:14px" data-a="next">${P.i+1<n?'הבאה':'סיום'}</button>`:''}</section></div>`;
   app.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.k!==undefined&&!d){it.pick=+b.dataset.k;pq()}
+    if(b.dataset.k!==undefined&&!d){it.pick=+b.dataset.k;pXP(it.opts[it.pick].c);pq()}
     else if(b.dataset.dec){decide(b.dataset.id,b.dataset.dec);pq()}
     else if(b.dataset.a==='next'){if(P.i+1<n){P.i++;pq();window.scrollTo(0,0)}else pDone()}};
   app.onchange=e=>{if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value)}}
@@ -425,7 +431,7 @@ function pqm(it,d,n){const M=it.q.mp.M;
   app.innerHTML=`<div class="wrap"><section class="card"><div class="top"><span>${P.i+1}/${n}</span><span class="tag">${esc(TOPICS[it.q.t])}</span></div><div class="q">${esc(it.q.q)}</div>
   ${d?pairsHTML(M)+`<div class="fb ${it.pick===0?'ok':'bad'}"><b>${it.pick===0?'כל ההתאמות נכונות!':it.miss===1?'טעות אחת':it.miss+' טעויות'}</b></div>${owner?decBar(it.q.id):''}<button class="big" style="margin-top:14px" data-a="next">${P.i+1<n?'הבאה':'סיום'}</button>`:`<div id="mtw">${matchUI(it)}</div>`}</section></div>`;
   app.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(!d&&matchClick(it,b,miss=>{it.miss=miss;it.pick=miss===0?0:1;it.opts=[{text:'',c:true},{text:'',c:false}];pq()}))return;
+    if(!d&&matchClick(it,b,miss=>{it.miss=miss;it.pick=miss===0?0:1;pXP(miss===0);it.opts=[{text:'',c:true},{text:'',c:false}];pq()}))return;
     if(b.dataset.dec){decide(b.dataset.id,b.dataset.dec);pq()}else if(b.dataset.a==='next'){if(P.i+1<n){P.i++;pq();window.scrollTo(0,0)}else pDone()}};
   app.onchange=e=>{if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value)}}
 function pDone(){const ok=P.list.filter(it=>it.opts[it.pick].c).length,w=P.list.filter(it=>!it.opts[it.pick].c);
