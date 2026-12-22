@@ -126,6 +126,7 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .qimg{width:100%;aspect-ratio:16/9;max-height:210px;object-fit:cover;border-radius:14px;display:block;margin:4px 0 12px}
 .hero.menu{min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px);padding-top:40px;align-items:center}
 .hero.menu::after{background:linear-gradient(to top,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35))}
+.onl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:-10px 0 18px;color:#fff;font-size:15px;font-weight:600}.onl i{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:onp 2s infinite}.onl span{flex-basis:100%;text-align:center;font-weight:400;font-size:13px;color:#ccc}@keyframes onp{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 .mt1{font-size:28px;margin:0 0 20px;text-align:center;color:#fff}.msub{text-align:center;margin:0 0 18px}
 .mgrid{display:grid;gap:10px}
 .mcard{position:relative;display:block;width:100%;text-align:start;padding:16px 18px 16px 40px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -221,7 +222,7 @@ function menu(){document.body.classList.remove('full');const me=mine();
     ...(owner?[['admin','ניהול','סינון שאלות, משוב וייבוא','']]:[])];
   app.innerHTML=`<section class="hero photo menu">${ALLPH.map((u,i)=>`<div class="bgp ${i===heroI?'on':''}" style="background-image:url('${u}')"></div>`).join('')}<div class="wrap">
   <div class="logos"><img src="img/logo-tna.png" alt="סמל חיל הטכנולוגיה והאחזקה"><img src="img/logo-owl.png" alt="סמל קק&quot;צ טכנולוגיה ואחזקה"></div>
-  <h1 class="mt1">זירת טנ"א</h1>
+  <h1 class="mt1">זירת טנ"א</h1>${ONLINE?`<div class="onl"><i></i>${ONLINE.length===1?'מחובר אחד עכשיו':`${ONLINE.length} מחוברים עכשיו`}<span>${esc(ONLINE.slice(0,6).join(', '))}${ONLINE.length>6?` ועוד ${ONLINE.length-6}`:''}</span></div>`:''}
   <div class="mgrid">${it.map(([v,h,s,x],i)=>`<button class="mcard${i===0?' main':''}" data-go="${v}"><b>${h}</b><span>${s}</span>${x?`<em>${esc(x)}</em>`:''}<i aria-hidden="true">‹</i></button>`).join('')}</div></div></section>`;
   app.onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)}}
 /* ---------- HOME ---------- */
@@ -253,7 +254,7 @@ function board(){
   app.onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr){PU=tr.dataset.u;go('profile');return}const b=e.target.closest('button');if(b&&b.dataset.a==='play')startGame()};
 }
 /* ---------- PROFILE ---------- */
-let PU=null;
+let PU=null,ONLINE=null;
 function profile(){const x=(BOARD||[]).find(r=>r.uid===PU);document.body.classList.remove('full');
   if(!x){app.innerHTML=`<div class="wrap"><section class="card"><p class="mut">${BOARD===null?'טוען...':'השחקן לא נמצא.'}</p><button class="big" data-a="board">לטבלה</button></section></div>`;app.onclick=e=>{if(e.target.closest('[data-a=board]'))go('board')};return}
   const i=ranked().findIndex(r=>r.uid===x.uid),b=x.bb,sec=v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('he-IL')+' שנ\'';
@@ -459,6 +460,11 @@ go('menu');
   db.doc('config/decisions').onSnapshot(s=>{if(s.exists&&!dirty&&!saving){const d=s.data().dec||{};DEC={};Object.keys(d).forEach(k=>DEC[k]=Object.assign({},d[k]))}
     if(view==='home'||view==='board'||view==='menu'||view==='profile'||view==='admin')go(view)},()=>{});
   db.doc('config/game').onSnapshot(s=>{GCFG=s.exists?s.data():null;if(gMsg!=='יש שינויים שלא נשמרו')gDraft=null;if(view==='admin'&&gMsg!=='יש שינויים שלא נשמרו')go('admin')},()=>{});
+  (()=>{const me=db.doc('presence/'+myId),beat=()=>{if(document.visibilityState!=='hidden')me.set({name:FB.name,at:Date.now()}).catch(()=>{})};
+    beat();setInterval(beat,45000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')me.set({name:FB.name,at:0}).catch(()=>{});else beat()});
+    window.addEventListener('pagehide',()=>{me.set({name:FB.name,at:0}).catch(()=>{})});
+    let docs=[],last='';const calc=()=>{const now=Date.now(),l=docs.filter(d=>now-(d.at||0)<100000).map(d=>d.uid===myId?(d.name||'אתה')+' (אתה)':(d.name||'שחקן'));const k=l.join('|');if(k!==last){last=k;ONLINE=l;if(view==='menu')go('menu')}};
+    db.collection('presence').onSnapshot(s=>{docs=s.docs.map(d=>Object.assign({uid:d.id},d.data()));calc()},()=>{});setInterval(calc,20000)})();
   db.collection('scores').orderBy('best','desc').limit(300).onSnapshot(s=>{clearTimeout(tm);
     BOARD=s.docs.map(d=>Object.assign({uid:d.id},d.data()));boardErr='';names();if(view==='home'||view==='board'||view==='menu'||view==='profile')go(view)},
     e=>{clearTimeout(tm);boardErr='הטבלה לא זמינה כרגע.';if(BOARD===null)BOARD=[];if(view==='home'||view==='board'||view==='menu'||view==='profile')go(view)});
@@ -504,7 +510,7 @@ const db = {
     const q = {
       orderBy: (f, d) => { ob = [f, d]; return q; },
       limit: n => { lim = n; return q; },
-      onSnapshot: (cb, err) => onSnapshot(query(collection(fs, c), orderBy(ob[0], ob[1]), limit(lim)),
+      onSnapshot: (cb, err) => onSnapshot(ob ? query(collection(fs, c), orderBy(ob[0], ob[1]), limit(lim)) : collection(fs, c),
         s => cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: s.metadata }), err)
     };
     return q;

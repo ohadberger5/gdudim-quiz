@@ -8,6 +8,10 @@ service cloud.firestore {
     }
     match /content/{d} { allow read: if signedIn(); allow write: if isAdmin(); }
     match /config/{d}  { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
     match /scores/{uid} {
       allow read: if signedIn();
       allow write: if signedIn() && request.auth.uid == uid;
