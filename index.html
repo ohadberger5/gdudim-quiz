@@ -154,6 +154,8 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .rbox{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--soft);border-inline-start:5px solid #bbb}.rbox.rk-b{border-color:#c98a3a}.rbox.rk-c{border-color:#3a6fc9}.rbox.rk-d{border-color:#d9a400}
 .rtop{display:flex;justify-content:space-between;align-items:baseline}.rname{font-size:22px;font-weight:800}
 .rup{margin-top:6px;font-size:18px;color:var(--acc,#ff6a1a)}
+.rkico{display:inline-block;vertical-align:middle;--rkb:#fff}.rkico.rk-a{color:#6b6b6b}.rkico.rk-b{color:#a8691f}.rkico.rk-c{color:#2f5fae}.rkico.rk-d{color:#c49500}
+td .rkico{margin-inline-start:4px}.mcard em .rkico{vertical-align:-4px;margin-inline-end:2px}.rname .rkico{vertical-align:-10px}.rup .rkico{vertical-align:-9px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid.two{margin-top:8px}.pgrid.two .pst b{font-size:18px}
 .pst{background:var(--soft);border-radius:12px;padding:12px}.pst b{display:block;font-size:22px;line-height:1.2}.pst span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .tpr{margin:8px 0}.tpl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}.tpb{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.tpb i{display:block;height:100%;background:var(--acc,#ff6a1a);border-radius:99px}
@@ -222,7 +224,20 @@ const RANKS=[['טוראי',0],['רב"ט',150],['סמל',450],['סמ"ר',900],['�
 const xpOf=r=>r?(r.correct||0)*10+Math.max(0,(r.answered||0)-(r.correct||0))*2+(r.games||0)*30:0;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][1])i++;return i}
 const rTier=i=>i<4?'a':i<6?'b':i<10?'c':'d';
-function rankChip(r){const i=rankOf(xpOf(r));return `<span class="rkc rk-${rTier(i)}">${RANKS[i][0]}</span>`}
+const RK_LEAF=(x,y,s)=>`<path d="M${x} ${y-5.5*s}C${x+4.6*s} ${y-3*s} ${x+4.6*s} ${y+2.6*s} ${x} ${y+5.5*s}C${x-4.6*s} ${y+2.6*s} ${x-4.6*s} ${y-3*s} ${x} ${y-5.5*s}Z"/><path d="M${x} ${y-3.8*s}V${y+5.5*s}" stroke="var(--rkb)" stroke-width="${.8*s}" fill="none"/>`;
+const RK_CHEV=(n)=>Array.from({length:n},(_,k)=>`<path d="M4 ${5+k*5}L12 ${10+k*5}L20 ${5+k*5}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+const RK_BARS=(n)=>Array.from({length:n},(_,k)=>{const y=12+(k-(n-1)/2)*6;return `<rect x="5" y="${y-2}" width="14" height="4" rx="1.2"/>`}).join('');
+const RK_SWORD=(y)=>{const o=y-12;return `<g transform="translate(0 ${o})"><path d="M6 19L18.5 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 14.5L9.5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18 19.5C13.5 16 9.5 11.5 6.5 6" stroke="currentColor" stroke-width="1.4" fill="none"/>${[[9.2,9.6,-40],[12,13,-40],[15,16.4,-40],[7.4,12,40],[10.6,15.6,40]].map(([x,yy,r])=>`<ellipse cx="${x}" cy="${yy}" rx="1.1" ry="2.3" transform="rotate(${r} ${x} ${yy})"/>`).join('')}</g>`};
+const RK_WREATH=`<path d="M6 19C2.5 15 3 9 6.5 6M18 19C21.5 15 21 9 17.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
+function rankSVG(i,px){const S=[
+  ()=>`<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>`,
+  ()=>RK_CHEV(2),()=>RK_CHEV(3),()=>RK_CHEV(3)+RK_LEAF(12,4,.42),
+  ()=>RK_WREATH+RK_LEAF(12,12,.75),()=>RK_WREATH+`<path d="M12 4V21" stroke="currentColor" stroke-width="1.6"/>`+RK_LEAF(12,10,.6),
+  ()=>RK_BARS(1),()=>RK_BARS(2),()=>RK_BARS(3),
+  ()=>RK_LEAF(12,12,.95),()=>RK_LEAF(7.5,12,.8)+RK_LEAF(16.5,12,.8),()=>RK_LEAF(4.5,12,.68)+RK_LEAF(12,12,.68)+RK_LEAF(19.5,12,.68),
+  ()=>RK_SWORD(12),()=>RK_LEAF(12,5,.5)+RK_SWORD(15),()=>RK_LEAF(8,5,.48)+RK_LEAF(16,5,.48)+RK_SWORD(15)][i]();
+  return `<svg class="rkico rk-${rTier(i)}" width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${RANKS[i][0]}"><title>${RANKS[i][0]}</title>${S}</svg>`}
+function rankChip(r,px){const i=rankOf(xpOf(r));return rankSVG(i,px||22)}
 function ranked(){return (BOARD||[]).filter(r=>r.best>0).sort((a,b)=>b.best-a.best||(a.bestAt||0)-(b.bestAt||0))}
 const nm=id=>id===myId?'אתה':(NAMES[id]||'שחקן');
 const mine=()=>(BOARD||[]).find(r=>r.uid===myId);
@@ -232,7 +247,7 @@ function names(){(BOARD||[]).forEach(r=>{NAMES[r.uid]=r.name||'שחקן'})}
 
 /* ---------- MENU (landing) ---------- */
 function menu(){document.body.classList.remove('full');const me=mine();
-  const it=[['home','משחק','15 שאלות, 20 שניות לכל אחת, ניקוד וטבלה',me?`${RANKS[rankOf(xpOf(me))][0]}${me.best?` · השיא שלך: ${fmt(me.best)}`:''}`:''],
+  const it=[['home','משחק','15 שאלות, 20 שניות לכל אחת, ניקוד וטבלה',me?`${rankChip(me,18)}${me.best?` השיא שלך: ${fmt(me.best)}`:''}`:''],
     ['practice','תרגול','בלי שעון. בוחרים נושאים ומקבלים הסבר אחרי כל שאלה',''],
     ['board','טבלת המובילים','מי מוביל עכשיו',me&&me.best?`המקום שלך: ${myRank()}`:''],
     ...(owner?[['admin','ניהול','סינון שאלות, משוב וייבוא','']]:[])];
@@ -271,7 +286,7 @@ function board(){
 }
 /* ---------- PROFILE ---------- */
 function rankBox(x){const xp=xpOf(x),i=rankOf(xp),nx=RANKS[i+1],lo=RANKS[i][1],pc=nx?Math.round((xp-lo)/(nx[1]-lo)*100):100;
-  return `<div class="rbox rk-${rTier(i)}"><div class="rtop"><span class="rname">${RANKS[i][0]}</span><span class="mut">${fmt(xp)} נק' ניסיון</span></div>
+  return `<div class="rbox rk-${rTier(i)}"><div class="rtop"><span class="rname">${rankSVG(i,40)} ${RANKS[i][0]}</span><span class="mut">${fmt(xp)} נק' ניסיון</span></div>
   <div class="tpb" style="height:10px;margin:8px 0 6px"><i style="width:${pc}%"></i></div>
   <div class="mut" style="font-size:13px">${nx?`עוד ${fmt(nx[1]-xp)} נק' לדרגת ${nx[0]}`:'הדרגה הגבוהה ביותר!'}</div></div>`}
 let PU=null,ONLINE=null;
@@ -383,7 +398,7 @@ async function over(){const g=G;G=null;view='over';
     o.pts=(o.pts||0)+g.score;o.streak=Math.max(o.streak||0,g.maxStreak);if(g.correct===g.list.length)o.perfect=(o.perfect||0)+1;
     mergeLog(o,g.log.slice(g.saved||0));
     const xb=xpOf(s.exists?s.data():null),xa=xpOf(o),rb=rankOf(xb),ra=rankOf(xa);
-    await ref.set(o);const xe=document.getElementById('xpg');if(xe)xe.innerHTML=`+${fmt(xa-xb)} נק' ניסיון · ${RANKS[ra][0]}${ra>rb?`<div class="rup">🎖️ עלית לדרגת ${RANKS[ra][0]}!</div>`:''}`;
+    await ref.set(o);const xe=document.getElementById('xpg');if(xe)xe.innerHTML=`+${fmt(xa-xb)} נק' ניסיון · ${rankSVG(ra,20)} ${RANKS[ra][0]}${ra>rb?`<div class="rup">${rankSVG(ra,34)} עלית לדרגת ${RANKS[ra][0]}!</div>`:''}`;
     const el=document.getElementById('saved');if(el)el.textContent=g.score>prev?(prev?`שיא אישי חדש! המקום שלך: ${myRank()}`:`נכנסת לטבלה! המקום שלך: ${myRank()}`):`נשמר. השיא שלך ${fmt(o.best)}, המקום שלך: ${myRank()}`}
   catch(e){const el=document.getElementById('saved');if(el)el.textContent='השמירה נכשלה. בדוק חיבור לאינטרנט ונסה שוב.'}
 }
