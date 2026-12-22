@@ -143,6 +143,12 @@ nav{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--lin)}nav
 .pck{width:22px;height:22px;border-radius:6px;border:2px solid var(--line,#ccc);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:800;flex-shrink:0}
 .ptr.on .pck{background:var(--acc,#ff6a1a);border-color:var(--acc,#ff6a1a);color:#fff}
 .pgo{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg,#fff) 70%,transparent)}
+.astat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ast{display:block;text-align:start;background:var(--soft);border:2px solid transparent;border-radius:12px;padding:10px;color:inherit;cursor:pointer}.ast:disabled{cursor:default;opacity:1}
+.ast b{display:block;font-size:22px;line-height:1.1}.ast span{display:block;font-size:12px;color:var(--mut);margin-top:2px}.ast.on{border-color:var(--acc,#ff6a1a)}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:12px}.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}.seg.sm{margin-top:0}.seg.sm button{font-size:13px;padding:7px 2px}.seg em{font-style:normal;font-weight:400;opacity:.75}
+.afl{display:flex;gap:8px;margin-top:10px}.afl select,.afl input{flex:1;min-width:0;margin:0}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pgrid.two{margin-top:8px}.pgrid.two .pst b{font-size:18px}
 .pst{background:var(--soft);border-radius:12px;padding:12px}.pst b{display:block;font-size:22px;line-height:1.2}.pst span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .tpr{margin:8px 0}.tpl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}.tpb{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.tpb i{display:block;height:100%;background:var(--acc,#ff6a1a);border-radius:99px}
@@ -295,10 +301,10 @@ function gSum(){const cnt={};live().forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);let fix
   else s+=' · המשחק מלא';
   if(warn.length)s+=`<br><span style="color:var(--bad)">${esc(warn.join(' · '))}</span>`;return {s,fixed}}
 function gHTML(){if(!gDraft)gInit();const cnt={};live().forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);
-  return `<details class="card" id="gcfg" ${gOpen?'open':''}><summary style="cursor:pointer"><b style="font-size:20px">הגדרות משחק</b> <span class="mut">· אילו נושאים נכנסים ל־${GN} השאלות</span></summary>
+  return `<section class="card" id="gcfg"><h2 style="font-size:20px;margin:0 0 4px">הגדרות משחק</h2>
   <p class="mut">לכל נושא בוחרים: <b>לא נכנס</b>, <b>אקראי</b> (משלים את שאר השאלות), או <b>מספר קבוע</b> של שאלות בכל משחק. התרגול לא מושפע.</p>
   ${Object.entries(TOPICS).map(([k,v])=>{const d=gDraft[k]||{on:true,n:0},val=!d.on?'off':d.n>0?d.n:'auto';return `<div class="grow"><span>${esc(v)} <span class="mut">(${cnt[k]||0})</span></span><select data-gt="${k}"><option value="off" ${val==='off'?'selected':''}>לא נכנס</option><option value="auto" ${val==='auto'?'selected':''}>אקראי</option>${Array.from({length:GN},(_,i)=>`<option value="${i+1}" ${val===i+1?'selected':''}>${i+1} בכל משחק</option>`).join('')}</select></div>`}).join('')}
-  <p id="gsum" style="margin:12px 0 8px">${gSum().s}</p><div class="row"><button class="big" data-a="gsave" style="flex:1">שמור הגדרות</button><button class="sec" data-a="greset">בטל שינויים</button></div><p class="mut" id="gst">${esc(gMsg)}</p></details>`}
+  <p id="gsum" style="margin:12px 0 8px">${gSum().s}</p><div class="row"><button class="big" data-a="gsave" style="flex:1">שמור הגדרות</button><button class="sec" data-a="greset">בטל שינויים</button></div><p class="mut" id="gst">${esc(gMsg)}</p></section>`}
 async function gSave(){const {fixed}=gSum();if(fixed>GN){toast(`יש ${fixed} שאלות קבועות – מקסימום ${GN}`);return}
   if(!Object.values(gDraft).some(v=>v.on)){toast('צריך לפחות נושא אחד');return}
   gMsg='שומר...';const el=document.getElementById('gst');if(el)el.textContent=gMsg;
@@ -435,27 +441,41 @@ function exportText(){const k=[],r=[],p=[];BASE.forEach(q=>{const s=st(q.id);(s=
   let t=`משוב על מאגר השאלות – גדודים ופלס"ים (דף משחק)\nסה"כ ${BASE.length} | שימור ${k.length} | ריג'קט ${r.length} | ממתין ${p.length}\n\nריג'קטים:\n`;
   t+=(r.map(q=>`- [${q.id}] ${q.q}\n  סיבה: ${DEC[q.id].r||'—'}`).join('\n')||'אין')+`\n\nשימורים:\n`+(k.map(q=>`- [${q.id}] ${q.q}${DEC[q.id].r?`\n  הערה: ${DEC[q.id].r}`:''}`).join('\n')||'אין');
   if(p.length)t+=`\n\nעדיין ממתינות: ${p.map(q=>q.id).join(', ')}`;const n=document.getElementById('note');if(n&&n.value.trim())t+=`\n\nהערות כלליות:\n${n.value.trim()}`;return t}
+let aT='q',aN=25,aQ='';
+function aFilt(){const q=aQ.trim();return BASE.filter(x=>(fS==='all'||(fS==='new'?NEW.has(x.id)&&st(x.id)==='pending':st(x.id)===fS))&&(fT==='all'||x.t===fT)&&(!q||(x.q+' '+x.o.join(' ')+' '+x.id).includes(q)))}
+function aListHTML(){const L=aFilt();return `<p class="mut" id="acount" style="margin:10px 0 0;font-size:14px">${L.length?`מוצגות ${Math.min(aN,L.length)} מתוך ${L.length}`:''}</p>
+  <div style="margin-top:8px">${L.slice(0,aN).map(card).join('')||'<p class="mut">אין שאלות בסינון הזה.</p>'}</div>
+  ${L.length>aN?`<button class="sec" data-a="more" style="width:100%;margin-top:8px">הצג עוד ${Math.min(25,L.length-aN)}</button>`:''}`}
 function admin(){if(!owner){home();return}
-  const c={pending:0,keep:0,reject:0};BASE.forEach(q=>c[st(q.id)]++);
-  const list=BASE.filter(q=>(fS==='all'||(fS==='new'?NEW.has(q.id):st(q.id)===fS))&&(fT==='all'||q.t===fT));c.new=BASE.filter(q=>NEW.has(q.id)).length;
-  app.innerHTML=`<div class="wrap">${gHTML()}<section class="card"><h2 style="font-size:24px">ניהול שאלות</h2><p class="mut">הסימונים שלך נשמרים לכולם: שאלה בריג'קט יוצאת מהמשחק ומהתרגול אצל כל השחקנים. רק אתה רואה את הלשונית הזו.</p><div class="row"><span id="savest" style="color:${saveErr?'var(--bad)':'var(--mut)'};font-size:14px">${esc(saveMsg)}</span><button class="sec" id="retry" data-a="retry" ${saveErr?'':'hidden'}>נסה שוב</button></div>
-  <div class="row">${[['new','חדש'],['pending','ממתין'],['keep','שימור'],['reject',"ריג'קט"],['all','הכל']].map(([k,v])=>`<button class="chip ${fS===k?'on':''}" data-fs="${k}">${v} · ${k==='all'?BASE.length:c[k]}</button>`).join('')}</div>
-  <select id="ft" style="margin-top:10px"><option value="all">כל הנושאים</option>${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}" ${fT===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
-  <div style="margin-top:12px">${list.map(card).join('')||'<p class="mut">אין שאלות בסינון הזה.</p>'}</div></section>
-  <section class="card"><h2 style="font-size:20px;margin-bottom:8px">ייבוא שאלות</h2><p class="mut" style="margin-top:0">בוחרים את קובץ questions.json ש-Claude שלח. השאלות מתעדכנות לכל השחקנים.</p><input type="file" id="qfile" accept=".json,application/json"><p id="impst" class="mut"></p></section>
+  const c={pending:0,keep:0,reject:0};BASE.forEach(q=>c[st(q.id)]++);c.new=BASE.filter(q=>NEW.has(q.id)&&st(q.id)==='pending').length;
+  const players=(BOARD||[]).filter(r=>r.best>0).length,tile=(v,l,k)=>`<button class="ast${k&&aT==='q'&&fS===k?' on':''}" ${k?`data-fs="${k}"`:'disabled'}><b>${fmt(v)}</b><span>${l}</span></button>`;
+  const head=`<section class="card"><h2 style="font-size:24px;margin:0 0 12px">ניהול</h2>
+    <div class="astat">${tile(c.new,'חדשות לסינון','new')}${tile(c.pending,'ממתינות','pending')}${tile(c.keep,'שימור','keep')}${tile(c.reject,"ריג'קט",'reject')}${tile(BASE.length-c.reject,'פעילות במשחק')}${tile(players,'שחקנים בטבלה')}</div>
+    <div class="seg">${[['q','סינון שאלות'],['g','הגדרות משחק'],['io','ייבוא ומשוב']].map(([k,v])=>`<button class="${aT===k?'on':''}" data-at="${k}">${v}</button>`).join('')}</div></section>`;
+  let body='';
+  if(aT==='q')body=`<section class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="font-size:20px;margin:0">סינון שאלות</h2><span id="savest" style="color:${saveErr?'var(--bad)':'var(--mut)'};font-size:13px">${esc(saveMsg)}</span><button class="sec" id="retry" data-a="retry" ${saveErr?'':'hidden'}>נסה שוב</button></div>
+    <p class="mut" style="margin:6px 0 10px;font-size:14px">שאלה בריג'קט יוצאת מהמשחק ומהתרגול אצל כולם. הסימונים נשמרים אוטומטית.</p>
+    <div class="seg sm">${[['new','חדש'],['pending','ממתין'],['keep','שימור'],['reject',"ריג'קט"],['all','הכל']].map(([k,v])=>`<button class="${fS===k?'on':''}" data-fs="${k}">${v} <em>${k==='all'?BASE.length:c[k]}</em></button>`).join('')}</div>
+    <div class="afl"><select id="ft"><option value="all">כל הנושאים</option>${Object.entries(TOPICS).map(([k,v])=>`<option value="${k}" ${fT===k?'selected':''}>${esc(v)}</option>`).join('')}</select><input id="aq" type="search" placeholder="חיפוש בשאלות" value="${esc(aQ)}"></div>
+    <div id="alist">${aListHTML()}</div></section>`;
+  else if(aT==='g')body=gHTML();
+  else body=`<section class="card"><h2 style="font-size:20px;margin-bottom:8px">ייבוא שאלות</h2><p class="mut" style="margin-top:0">בוחרים את קובץ questions.json ש-Claude שלח. השאלות מתעדכנות לכל השחקנים.</p><input type="file" id="qfile" accept=".json,application/json"><p id="impst" class="mut"></p></section>
   <section class="card"><h2 style="font-size:20px;margin-bottom:8px">משוב ל-Claude</h2><textarea id="note" rows="3" placeholder="בקשות כלליות (לא חובה)"></textarea>
-  <button class="big" style="margin-top:10px" data-a="copy">העתק משוב</button><textarea id="out" readonly rows="6" style="margin-top:8px;display:none"></textarea></section></div>`;
+  <button class="big" style="margin-top:10px" data-a="copy">העתק משוב</button><textarea id="out" readonly rows="6" style="margin-top:8px;display:none"></textarea></section>`;
+  app.innerHTML=`<div class="wrap">${head}${body}</div>`;
   app.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.at){aT=b.dataset.at;admin();return}
     if(b.dataset.dec){decide(b.dataset.id,b.dataset.dec);redraw(b.dataset.id);return}
     if(b.dataset.qt){const d=DEC[b.dataset.id];if(d){reason(b.dataset.id,d.r?d.r+'; '+b.dataset.qt:b.dataset.qt);redraw(b.dataset.id)}return}
-    if(b.dataset.fs){fS=b.dataset.fs;admin();return}
+    if(b.dataset.fs){fS=b.dataset.fs;aT='q';aN=25;admin();return}
+    if(b.dataset.a==='more'){aN+=25;document.getElementById('alist').innerHTML=aListHTML();return}
     if(b.dataset.a==='retry'){saveDec();return}
     if(b.dataset.a==='gsave'){gSave();return}
-    if(b.dataset.a==='greset'){gInit();gMsg='';gOpen=true;admin();return}
+    if(b.dataset.a==='greset'){gInit();gMsg='';admin();return}
     if(b.dataset.a==='copy'){const t=exportText(),o=document.getElementById('out');o.style.display='block';o.value=t;o.select();
       try{navigator.clipboard.writeText(t).then(()=>toast('המשוב הועתק'),()=>toast('סמן את הטקסט והעתק'))}catch(err){toast('סמן את הטקסט והעתק')}}};
-  app.onchange=e=>{if(e.target.dataset.gt){const v=e.target.value;gDraft[e.target.dataset.gt]=v==='off'?{on:false,n:0}:v==='auto'?{on:true,n:0}:{on:true,n:+v};gMsg='יש שינויים שלא נשמרו';const s=document.getElementById('gsum');if(s)s.innerHTML=gSum().s;const g=document.getElementById('gst');if(g)g.textContent=gMsg;return}if(e.target.id==='qfile'){const f=e.target.files[0];if(f)FB.importFile(f,m=>{const el=document.getElementById('impst');if(el)el.textContent=m});return}if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value);if(e.target.id==='ft'){fT=e.target.value;admin()}}
-  const gd=document.getElementById('gcfg');if(gd)gd.ontoggle=()=>{gOpen=gd.open}}
+  app.oninput=e=>{if(e.target.id==='aq'){aQ=e.target.value;aN=25;document.getElementById('alist').innerHTML=aListHTML()}};
+  app.onchange=e=>{if(e.target.dataset.gt){const v=e.target.value;gDraft[e.target.dataset.gt]=v==='off'?{on:false,n:0}:v==='auto'?{on:true,n:0}:{on:true,n:+v};gMsg='יש שינויים שלא נשמרו';const s=document.getElementById('gsum');if(s)s.innerHTML=gSum().s;const g=document.getElementById('gst');if(g)g.textContent=gMsg;return}if(e.target.id==='qfile'){const f=e.target.files[0];if(f)FB.importFile(f,m=>{const el=document.getElementById('impst');if(el)el.textContent=m});return}if(e.target.dataset.reason)reason(e.target.dataset.reason,e.target.value);if(e.target.id==='ft'){fT=e.target.value;aN=25;document.getElementById('alist').innerHTML=aListHTML()}}}
 function redraw(id){const el=document.getElementById('c-'+id),q=BASE.find(x=>x.id===id);if(el&&q)el.outerHTML=card(q)}
 
 /* ---------- connect ---------- */
